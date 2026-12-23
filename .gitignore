@@ -1,0 +1,17 @@
+# Generated simulation outputs and plots
+*.npy
+*.pdf
+*.png
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editors / OS
+.DS_Store
+.ipynb_checkpoints/
