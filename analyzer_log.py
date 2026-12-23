@@ -1,10 +1,8 @@
 #creates plots from the simulations
 
 import sys
-import operator
 import numpy as np
 import seaborn as sns
-from mpl_toolkits.axes_grid1 import make_axes_locatable
 import matplotlib
 
 from matplotlib import pyplot as plt
@@ -26,14 +24,14 @@ def main():
 
 def normalPlots(savestr='data.npy'):
     
-    print savestr,' 1D Plots'
+    print(savestr,' 1D Plots')
 
-    data = np.load(savestr).item()
+    data = np.load(savestr, allow_pickle=True).item()
     
     # evaluate xticks
     nt = 3 # number of ticks
     xt = [10** (i*np.floor(np.log10(tmax/tmin)/nt))  * tmin for i in range(int(np.floor(np.log10(tmax/tmin)))) if 10** (i*np.floor(np.log10(tmax/tmin)/nt)) <= tmax/tmin ]
-    print xt
+    print(xt)
     m = len(data['Vtot'])-2
 
     # Sizes in cm
@@ -47,11 +45,11 @@ def normalPlots(savestr='data.npy'):
     # compute min/max indices of the time plots
     imin = np.argmin(np.abs(data['t']-tmin*10.))
     imax = np.argmin(np.abs(data['t']-tmax/10.))
-    print imin, imax
+    print(imin, imax)
 
     # compute total loss
     loss = 1-np.sum(data['Vtot'],axis=0)
-    print 'loss',loss[imax]
+    print('loss',loss[imax])
 
     #set yticks
     yt0 = np.arange(0,1.3,0.4)
@@ -124,7 +122,7 @@ def normalPlots(savestr='data.npy'):
     ax1.set_yscale('log')
     # yticks
     yt1 =  10**np.arange( np.ceil(np.log10(ax1.get_ylim()[0])) , np.ceil(np.log10(ax1.get_ylim()[1])) , 2)
-    print ax1.get_ylim(),yt1
+    print(ax1.get_ylim(),yt1)
     ax1.set_yticks(yt1)
     ax1.set_xticks(xt)
 
@@ -151,12 +149,12 @@ def normalPlots(savestr='data.npy'):
 
 def contourPlots(savestr='data.npy'):
 
-    print savestr,' 2D Plots'
+    print(savestr,' 2D Plots')
 
     #get data ready
-    data = np.load(savestr).item()
+    data = np.load(savestr, allow_pickle=True).item()
     m = len(data['Vtot'])-2
-    print m
+    print(m)
 
 
     #time ticks
@@ -182,7 +180,7 @@ def contourPlots(savestr='data.npy'):
         # evaluate the maximum in z floored in log10 space
         zmaxi.append(1E0 * 10**(np.floor(np.log10(np.amax(Z[i])))))
         if np.isnan(zmaxi[i]):
-            print 'zmax is NaN'
+            print('zmax is NaN')
             raise SystemExit
         
     zmin = 1E-4 * np.amin(zmaxi)
@@ -230,7 +228,7 @@ def contourPlots(savestr='data.npy'):
                         wspace=0.18, hspace=None) #adds space to the figure for the scale bar
     cbar_ax = fig.add_axes([0.89, 0.3, 0.01, 0.5]) #specifies the scale bar axes
     cbar = fig.colorbar(im, cax = cbar_ax, ticks= [zmin , zmax ])
-    cbar.ax.set_xticklabels([r'$ < 10^{%i}$' % np.log10(zmin) ,r'$> 10^{%i}$' % np.log10(zmax) ])
+    cbar.set_ticklabels([r'$ < 10^{%i}$' % np.log10(zmin) ,r'$> 10^{%i}$' % np.log10(zmax) ])
     cbar.set_label(r'$\mathrm{c}/\mathrm{c}_0$')
 
     #plt.tight_layout()

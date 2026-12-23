@@ -7,15 +7,9 @@ Copyright (C) 2016 Florian Ott, David Ochsenbein
 """
 # import statements
 import numpy as np # lovely numpy
-import matplotlib.pyplot as plt # plotting functions
 from scipy.integrate import odeint # ode solver
 from scipy import constants # import some pretty constants
-import warnings # let's us warn users
-import operator
-import pdb
-import multiprocessing
-import itertools as itt
-from popRatesFinal import *
+from popRatesFinal import popRates
 
 np.seterr(all='warn')
 
@@ -98,7 +92,7 @@ class nplSimus():
 
                 # debug: total material
                 mtot = self.modelSetup['Vsol']*self.modelSetup['y0'][0] + sum([L**2*(m+1)*self.physicalProperties['rhoc'] for m,L in enumerate(self.modelSetup['y0'][1:])])
-                print 'Initial Material ',mtot,' Vsol ',self.modelSetup['Vsol']
+                print('Initial Material ',mtot,' Vsol ',self.modelSetup['Vsol'])
             
                 # solve the first time domain
                 y = odeint(self.__plateletsEvolution,self.modelSetup['y0'],t1,args=(gfuns,),rtol=1e-15,atol=1e-2)
@@ -109,7 +103,7 @@ class nplSimus():
                 
                 # debug: second check
                 mtot = self.modelSetup['Vsol']*y[-1,0] + sum([L**2*(m+1)*self.physicalProperties['rhoc'] for m,L in enumerate(y[-1,1:])])
-                print 'Before Step ',mtot,' Vsol ',self.modelSetup['Vsol']
+                print('Before Step ',mtot,' Vsol ',self.modelSetup['Vsol'])
                 
                 # set new initial conditions
                 y1 = np.append(y[-1,0]/self.modelSetup['rc'],y[-1,1:]) # concentration reduced by factor 'rc'
@@ -117,13 +111,13 @@ class nplSimus():
                 
                 # debug: third check
                 mtot = self.modelSetup['Vsol']*y1[0] + sum([L**2*(m+1)*self.physicalProperties['rhoc'] for m,L in enumerate(y1[1:])])
-                print 'AfterStep ',mtot,' Vsol ',self.modelSetup['Vsol']
+                print('AfterStep ',mtot,' Vsol ',self.modelSetup['Vsol'])
                 
                 # solve the second time domain
                 y = odeint(self.__plateletsEvolution,y1,t2,args=(gfuns,),rtol=1e-15,atol=1e-2)
                 # debug at the end
                 mtot = self.modelSetup['Vsol']*y[-1,0] + sum([L**2*(m+1)*self.physicalProperties['rhoc'] for m,L in enumerate(y[-1,1:])])
-                print 'At the end ',mtot,' Vsol ',self.modelSetup['Vsol']
+                print('At the end ',mtot,' Vsol ',self.modelSetup['Vsol'])
                 self.modelSetup['Vsol'] = self.modelSetup['Vsol']/self.modelSetup['rc'] # recover initial value
                 
                 # update the output
@@ -205,9 +199,9 @@ class nplSimus():
             layerRates=[]
             for t,yt in zip(self.output['t'],self.output['pop_y']):
                 c = yt[1] #conc.
-                latRates.append(np.array([zip(*detAttFuns[m](c,Ld[1:]*h)) 
+                latRates.append(np.array([list(zip(*detAttFuns[m](c,Ld[1:]*h))) 
                                           for m,ym in enumerate(np.split(yt[2:],self.modelSetup['m']))] ))
-                layerRates.append(np.array([zip(*detAttFunsWide[m](c,Ld[1:]*h))
+                layerRates.append(np.array([list(zip(*detAttFunsWide[m](c,Ld[1:]*h)))
                                             for m,ym in enumerate(np.split(yt[2:],self.modelSetup['m']))] ))
                                                      
             self.output['latRates'] = latRates
@@ -306,7 +300,7 @@ class nplSimus():
         DmL = [ self.params[0] * np.exp(-self.__bm(ceq,Li)/(kB*T)) * (ceq/cstar)**2  for ceq,Li in zip(ceqs,Lm) ]
 
         #return [(Dm, Im)  if L >= m*h else (0.,0.) for (Dm,Im,L) in zip(DmL,ImL,Ls)]
-        return zip(DmL,ImL)
+        return list(zip(DmL,ImL))
         #return [(Dm, Im)  if L >= m*h else (0.,0.) for (Dm,Im,L) in zip(DmL,ImL,Ls)] 
     
 
@@ -338,7 +332,7 @@ class nplSimus():
         sigma, kappa, h, V0, cstar, kB = [self.physicalProperties[prop] for prop in ['sigma', 'kappa', 'h', 'V0', 'cstar', 'kB']]
         T = self.modelSetup['T']        
 
-        dividel = len(Z[2:])/2
+        dividel = len(Z[2:])//2
         Zmspart = np.split(Z[2:dividel+2],self.modelSetup['m'])
 
         Zms = [np.append(Z[1],Zm) for Zm in Zmspart] # the first two elements could be anything as it isn't really used (code uses Y[0] instead)
@@ -450,9 +444,9 @@ class nplSimus():
         lengths = [h*m for m in np.arange(6)+1]
 
         if sce == 'tests':
-            print 'dGNPL',[ np.exp(-dGNPL(m,10.)/(kB*T)) for m in np.arange(6)+1 ]
-            print 'dGcube',[ np.exp(-dGcube(m,10.)/(kB*T)) for m in np.arange(6)+1 ]
-            print 'dGmax', [ np.exp(-deltaG(m,Lcrit(m,10.),10.)/(kB*T)) for m in np.arange(6)+1 ]
+            print('dGNPL',[ np.exp(-dGNPL(m,10.)/(kB*T)) for m in np.arange(6)+1 ])
+            print('dGcube',[ np.exp(-dGcube(m,10.)/(kB*T)) for m in np.arange(6)+1 ])
+            print('dGmax', [ np.exp(-deltaG(m,Lcrit(m,10.),10.)/(kB*T)) for m in np.arange(6)+1 ])
         
         if sce == 'default':
             #evaluate distribution
