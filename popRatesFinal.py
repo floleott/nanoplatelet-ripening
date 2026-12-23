@@ -5,7 +5,6 @@ Created on Fri Jul 15 18:29:33 2016
 @author: Dave, Flo
 """
 import numpy as np
-import pdb
 
 def popRatesStar(args):
     return popRates(*args) # unpack that thing (*args) = (arg1,arg2,...)?
