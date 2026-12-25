@@ -11,7 +11,9 @@ The default model is a population balance. For each platelet thickness `m` (in m
 
 The equations are solved with `scipy.integrate.odeint`.
 
-> **Reference:** _TODO: add the citation for the publication describing this model._
+If you use this code, please cite the related publication:
+
+> Ott, F. D.; Riedinger, A.; Ochsenbein, D. R.; Knüsel, P. N.; Erwin, S. C.; Mazzotti, M.; Norris, D. J. Ripening of Semiconductor Nanoplatelets. *Nano Letters* **2017**, *17* (11), 6870–6877. https://doi.org/10.1021/acs.nanolett.7b03191
 
 ## Files
 
