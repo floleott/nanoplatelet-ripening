@@ -178,9 +178,12 @@ class nplSimus():
                 contIntSpacing[i] = Lt[i+1] - Lt[i]
                 
 
+            # holds the rates for the latest concentration; new for every solve(), because the rates also depend on the parameters
+            rateCache = {}
+
             ylength = (N+M-1)*self.modelSetup['m']
             y = odeint(self.__populationEvolution,np.append(y0[:2],np.zeros( 2*ylength ) ),
-                       self.modelSetup['t'], args=(M,N,L,contIntSpacing,contSpacing,detAttFuns,detAttFunsWide)
+                       self.modelSetup['t'], args=(M,N,L,contIntSpacing,contSpacing,detAttFuns,detAttFunsWide,rateCache)
                        , full_output=1, mxstep = 1000000 , rtol = 1E-9 )
                        #, full_output=1, h0 = 1E-18 , hmin=1E-38, mxstep = 10000000 )  
             
@@ -325,8 +328,21 @@ class nplSimus():
         return np.append(dc,dLm)    
 
     
+    def __populationRates(self,c,Ls,detAttFuns,detAttFunsWide):
+        """
+        Calculate attachment and detachment rates for all m and L. Returns (Ims,Dms,ImL,DmL), each ordered by m, then L.
+        """
+        # narrow facets: (m, L, [detachment, attachment])
+        lat = np.array([ detAtt(c,Ls) for detAtt in detAttFuns ])
+        # the rates on the wide facets are the same for all m, so calculate them only once
+        wide = np.array(detAttFunsWide[0](c,Ls))
+        mmax = len(detAttFuns)
+
+        return lat[:,:,1].ravel(), lat[:,:,0].ravel(), np.tile(wide[:,1],mmax), np.tile(wide[:,0],mmax)
+
+
     #returns an array with the incremental changes to y: y' = f(y,t,.....)
-    def __populationEvolution(self,Z,t,M,N,L,contIntSpacing,contSpacing,detAttFuns,detAttFunsWide):
+    def __populationEvolution(self,Z,t,M,N,L,contIntSpacing,contSpacing,detAttFuns,detAttFunsWide,rateCache):
 
         # unpack constants (inefficient to do this at every point in time!?)
         sigma, kappa, h, V0, cstar, kB = [self.physicalProperties[prop] for prop in ['sigma', 'kappa', 'h', 'V0', 'cstar', 'kB']]
@@ -337,20 +353,12 @@ class nplSimus():
 
         Zms = [np.append(Z[1],Zm) for Zm in Zmspart] # the first two elements could be anything as it isn't really used (code uses Y[0] instead)
 
-        # calculate attachment and detachment rates for all m and L
-        Ims = []
-        Dms = []
-        for i in range(self.modelSetup['m']):
-            Dm, Im = zip(*detAttFuns[i](Z[1],L*h)) # converts the list of tuples into two tuples
-            Dms = np.append(Dms,np.array(Dm))
-            Ims = np.append(Ims,np.array(Im))
-
-        ImL = []
-        DmL = []
-        for i in range(self.modelSetup['m']):
-            Dm, Im = zip(*detAttFunsWide[i](Z[1],L*h))
-            DmL = np.append(DmL,np.array(Dm))
-            ImL = np.append(ImL,np.array(Im))
+        # The rates only depend on the concentration. odeint mostly varies the other variables (to
+        # build the Jacobian), so only recalculate the rates if the concentration has changed.
+        if 'c' not in rateCache or rateCache['c'] != Z[1]:
+            rateCache['rates'] = self.__populationRates(Z[1],L*h,detAttFuns,detAttFunsWide)
+            rateCache['c'] = float(Z[1])
+        Ims, Dms, ImL, DmL = rateCache['rates']
 
         # returns (dZdt,dFdt)
         dZmdtAll = popRates(Ims,Dms,ImL,DmL,contSpacing,contIntSpacing,M,N,self.modelSetup['m'],L,Zms,
