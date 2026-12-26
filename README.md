@@ -36,7 +36,7 @@ pip install -r requirements.txt
 
 ## Quick check
 
-This small run takes about a minute. It uses a maximum thickness of 3, a low supersaturation and a shorter time range. It only checks that everything works: very little growth happens, so the result is not scientifically meaningful.
+This small run takes a few seconds. It uses a maximum thickness of 3, a low supersaturation and a shorter time range. It only checks that everything works: very little growth happens, so the result is not scientifically meaningful.
 
 ```sh
 python -c "
@@ -60,7 +60,7 @@ python runner.py <initial concentration> <cstar> <kP>
 python runner.py 1 0.00352 1e8      # the default parameters
 ```
 
-**A run with the default parameters takes about 60–70 minutes** (estimated from a partial run).
+**A run with the default parameters takes about 3–4 minutes** (measured on an Apple M1 Pro).
 
 | Argument | Meaning | Default in `nplSimus` |
 |---|---|---|
